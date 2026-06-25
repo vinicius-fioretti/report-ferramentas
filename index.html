@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reporte Mensal de Ferramentas — Road</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --c-dark: #1A1A2E;
+    --c-mid: #16213E;
+    --c-accent: #E84545;
+    --c-accent-soft: rgba(232,69,69,0.12);
+    --c-text: #EDEDED;
+    --c-text-muted: #9A9AB0;
+    --c-border: rgba(255,255,255,0.08);
+    --c-surface: rgba(255,255,255,0.04);
+    --c-surface-hover: rgba(255,255,255,0.07);
+    --c-green: #22C55E;
+    --c-green-soft: rgba(34,197,94,0.12);
+    --c-yellow: #EAB308;
+    --c-yellow-soft: rgba(234,179,8,0.12);
+    --c-red: #E84545;
+    --c-red-soft: rgba(232,69,69,0.12);
+    --c-blue: #3B82F6;
+    --c-blue-soft: rgba(59,130,246,0.12);
+    --radius: 10px;
+    --radius-sm: 6px;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background: var(--c-dark);
+    color: var(--c-text);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .page { max-width: 760px; margin: 0 auto; }
+
+  /* Header */
+  .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--c-border);
+  }
+  .logo-area { display: flex; flex-direction: column; gap: 4px; }
+  .logo-badge {
+    display: inline-block;
+    background: var(--c-accent);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 3px;
+    width: fit-content;
+    margin-bottom: 6px;
+  }
+  .page-title { font-size: 22px; font-weight: 700; color: var(--c-text); }
+  .page-subtitle { font-size: 13px; color: var(--c-text-muted); margin-top: 2px; }
+  .meta-area { text-align: right; }
+  .meta-label { font-size: 11px; color: var(--c-text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .meta-value { font-size: 14px; font-weight: 600; color: var(--c-text); }
+
+  /* Section */
+  .section { margin-bottom: 2rem; }
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--c-accent);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--c-border);
+  }
+
+  /* Field */
+  .field-group { margin-bottom: 1.25rem; }
+  .field-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--c-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .field-label .required {
+    color: var(--c-accent);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .field-help {
+    font-size: 11px;
+    color: var(--c-text-muted);
+    margin-bottom: 6px;
+    font-style: italic;
+  }
+  input[type="text"], input[type="number"], input[type="month"], select, textarea {
+    width: 100%;
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-sm);
+    color: var(--c-text);
+    font-size: 14px;
+    font-family: inherit;
+    padding: 10px 14px;
+    transition: border-color 0.2s, background 0.2s;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input[type="text"]:focus, input[type="number"]:focus, input[type="month"]:focus, select:focus, textarea:focus {
+    border-color: var(--c-accent);
+    background: var(--c-accent-soft);
+  }
+  textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+  select { cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239A9AB0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+  option { background: #1A1A2E; }
+
+  /* ROI Criteria */
+  .roi-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .roi-card {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius);
+    padding: 1rem;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    position: relative;
+  }
+  .roi-card:hover { background: var(--c-surface-hover); }
+  .roi-card.selected { border-color: var(--c-green); background: var(--c-green-soft); }
+  .roi-card .check {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid var(--c-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: transparent;
+    transition: all 0.2s;
+  }
+  .roi-card.selected .check {
+    background: var(--c-green);
+    border-color: var(--c-green);
+    color: #fff;
+  }
+  .roi-card-icon { font-size: 20px; margin-bottom: 8px; }
+  .roi-card-title { font-size: 13px; font-weight: 600; color: var(--c-text); margin-bottom: 4px; }
+  .roi-card-desc { font-size: 11px; color: var(--c-text-muted); line-height: 1.4; }
+  .roi-note { font-size: 12px; color: var(--c-text-muted); margin-top: 10px; font-style: italic; }
+
+  /* Status Selector */
+  .status-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .status-btn {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-sm);
+    color: var(--c-text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    padding: 10px 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .status-btn:hover { background: var(--c-surface-hover); color: var(--c-text); }
+  .status-btn.manter.active { border-color: var(--c-green); background: var(--c-green-soft); color: var(--c-green); }
+  .status-btn.observar.active { border-color: var(--c-yellow); background: var(--c-yellow-soft); color: var(--c-yellow); }
+  .status-btn.cancelar.active { border-color: var(--c-red); background: var(--c-red-soft); color: var(--c-red); }
+  input[type="hidden"] { display: none; }
+
+  /* Urgency / adoption slider */
+  .slider-row { display: flex; align-items: center; gap: 12px; }
+  .slider-val {
+    min-width: 42px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c-accent);
+    text-align: right;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    height: 4px;
+    background: var(--c-border);
+    border-radius: 2px;
+    outline: none;
+    padding: 0;
+    border: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--c-accent);
+    cursor: pointer;
+    border: 2px solid var(--c-dark);
+    transition: transform 0.15s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+  .slider-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--c-text-muted); margin-top: 4px; }
+
+  /* Validation bar */
+  .val-bar {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .val-bar .val-icon { font-size: 20px; }
+  .val-bar .val-text { font-size: 13px; color: var(--c-text-muted); }
+  .val-bar .val-text strong { color: var(--c-text); }
+  .val-bar.ok { border-color: var(--c-green); background: var(--c-green-soft); }
+  .val-bar.warn { border-color: var(--c-yellow); background: var(--c-yellow-soft); }
+
+  /* Submit */
+  .actions { display: flex; gap: 12px; margin-top: 2rem; }
+  .btn-primary {
+    flex: 1;
+    background: var(--c-accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    padding: 14px;
+    cursor: pointer;
+    letter-spacing: 0.03em;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-primary:active { transform: scale(0.99); }
+  .btn-secondary {
+    background: var(--c-surface);
+    color: var(--c-text-muted);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: inherit;
+    padding: 14px 20px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-secondary:hover { background: var(--c-surface-hover); }
+
+  /* Preview modal */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .overlay.open { display: flex; }
+  .modal {
+    background: #1A1A2E;
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius);
+    max-width: 640px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 2rem;
+  }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+  .modal-title { font-size: 16px; font-weight: 700; }
+  .modal-close { background: none; border: none; color: var(--c-text-muted); font-size: 20px; cursor: pointer; padding: 4px; }
+  .modal-close:hover { color: var(--c-text); }
+  .preview-block { margin-bottom: 1.5rem; }
+  .preview-label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-text-muted); margin-bottom: 6px; }
+  .preview-value { font-size: 14px; color: var(--c-text); line-height: 1.6; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius-sm); padding: 10px 14px; white-space: pre-wrap; }
+  .preview-tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+  .preview-tag.manter { background: var(--c-green-soft); color: var(--c-green); }
+  .preview-tag.observar { background: var(--c-yellow-soft); color: var(--c-yellow); }
+  .preview-tag.cancelar { background: var(--c-red-soft); color: var(--c-red); }
+  .preview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .copy-btn {
+    width: 100%;
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-sm);
+    color: var(--c-text);
+    font-size: 13px;
+    font-family: inherit;
+    padding: 12px;
+    cursor: pointer;
+    margin-top: 1rem;
+    transition: background 0.2s;
+    font-weight: 600;
+  }
+  .copy-btn:hover { background: var(--c-surface-hover); }
+
+  @media (max-width: 600px) {
+    .roi-grid, .status-row { grid-template-columns: 1fr; }
+    .page-header { flex-direction: column; gap: 1rem; }
+    .meta-area { text-align: left; }
+    .preview-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="page-header">
+    <div class="logo-area">
+      <span class="logo-badge">Road</span>
+      <div class="page-title">Reporte Mensal de Ferramentas</div>
+      <div class="page-subtitle">Preencha após a reunião "IAÍ, Líderes" e envie para o André</div>
+    </div>
+    <div class="meta-area">
+      <div class="meta-label">Período</div>
+      <input type="month" id="periodo" style="background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 6px; color: var(--c-text); font-size: 14px; font-weight: 600; padding: 6px 10px; width: auto;">
+    </div>
+  </div>
+
+  <!-- IDENTIFICAÇÃO -->
+  <div class="section">
+    <div class="section-title">Identificação</div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+      <div class="field-group">
+        <div class="field-label"><span class="required">*</span> Responsável</div>
+        <input type="text" id="responsavel" placeholder="Seu nome">
+      </div>
+      <div class="field-group">
+        <div class="field-label"><span class="required">*</span> Área / Célula</div>
+        <input type="text" id="area" placeholder="Ex: Performance, Conteúdo...">
+      </div>
+      <div class="field-group" style="grid-column: 1 / -1;">
+        <div class="field-label"><span class="required">*</span> Ferramenta</div>
+        <input type="text" id="ferramenta" placeholder="Nome oficial da ferramenta">
+      </div>
+    </div>
+  </div>
+
+  <!-- USO -->
+  <div class="section">
+    <div class="section-title">Uso no mês</div>
+
+    <div class="field-group">
+      <div class="field-label"><span class="required">*</span> % estimada de uso pelo time</div>
+      <div class="field-help">Quantos do time-alvo usaram a ferramenta ao menos uma vez no mês?</div>
+      <div class="slider-row">
+        <input type="range" id="adesao" min="0" max="100" step="5" value="50" oninput="updateAdesao(this.value)">
+        <div class="slider-val" id="adesao-val">50%</div>
+      </div>
+      <div class="slider-labels">
+        <span>0% — Ninguém</span>
+        <span>60% — Meta mínima</span>
+        <span>100% — Total</span>
+      </div>
+    </div>
+
+    <div class="field-group" style="margin-top: 1.25rem;">
+      <div class="field-label"><span class="required">*</span> Quantas pessoas no time-alvo?</div>
+      <input type="number" id="time-total" placeholder="Ex: 8" min="1">
+    </div>
+  </div>
+
+  <!-- CRITÉRIOS DE ROI -->
+  <div class="section">
+    <div class="section-title">Valor entregue (ROI)</div>
+    <div class="field-help" style="margin-bottom: 12px; font-size: 12px; color: var(--c-text-muted);">Selecione pelo menos 2 dos 3 critérios que a ferramenta atende este mês.</div>
+
+    <div class="roi-grid">
+      <div class="roi-card" id="roi-adesao-card" onclick="toggleRoi('adesao')">
+        <div class="check" id="check-adesao">✓</div>
+        <div class="roi-card-icon">👥</div>
+        <div class="roi-card-title">Adoção</div>
+        <div class="roi-card-desc">+60% do time usa de forma consistente</div>
+      </div>
+      <div class="roi-card" id="roi-velocidade-card" onclick="toggleRoi('velocidade')">
+        <div class="check" id="check-velocidade">✓</div>
+        <div class="roi-card-icon">⚡</div>
+        <div class="roi-card-title">Velocidade</div>
+        <div class="roi-card-desc">Pelo menos um processo ficou mais rápido</div>
+      </div>
+      <div class="roi-card" id="roi-qualidade-card" onclick="toggleRoi('qualidade')">
+        <div class="check" id="check-qualidade">✓</div>
+        <div class="roi-card-icon">✨</div>
+        <div class="roi-card-title">Qualidade</div>
+        <div class="roi-card-desc">Entrega melhor ou mais criativa confirmada</div>
+      </div>
+    </div>
+    <div class="roi-note" id="roi-note">Selecione os critérios que se aplicam.</div>
+
+    <div class="field-group" style="margin-top: 1.25rem;">
+      <div class="field-label"><span class="required">*</span> Ganho concreto do mês</div>
+      <div class="field-help">Descreva um resultado real — mesmo que pequeno. Evite respostas genéricas.</div>
+      <textarea id="ganho" placeholder="Ex: Reduziu o tempo de criação de briefs de 2h para 40min. A Mila usou para gerar variações de copy que aumentaram o CTR do cliente X..."></textarea>
+    </div>
+  </div>
+
+  <!-- RECOMENDAÇÃO -->
+  <div class="section">
+    <div class="section-title">Recomendação</div>
+
+    <div class="field-group">
+      <div class="field-label"><span class="required">*</span> Decisão do mês</div>
+      <div class="status-row">
+        <button class="status-btn manter" onclick="setStatus('manter', this)">✅ Manter</button>
+        <button class="status-btn observar" onclick="setStatus('observar', this)">⚠️ Em observação</button>
+        <button class="status-btn cancelar" onclick="setStatus('cancelar', this)">🚫 Cancelar</button>
+      </div>
+      <input type="hidden" id="status-val" value="">
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">Próxima ação (se "Em observação")</div>
+      <div class="field-help">O que vai fazer para melhorar o uso ou resultado no próximo mês?</div>
+      <textarea id="proxima-acao" placeholder="Ex: Vou criar um tutorial rápido de 15min e definir quais entregas do mês devem obrigatoriamente usar a ferramenta..." style="min-height: 70px;"></textarea>
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">Observações adicionais</div>
+      <textarea id="obs" placeholder="Bugs encontrados, sugestão de treinamento, comparativo com alternativa de mercado..." style="min-height: 70px;"></textarea>
+    </div>
+  </div>
+
+  <!-- VALIDAÇÃO -->
+  <div class="val-bar" id="val-bar">
+    <span class="val-icon">📋</span>
+    <span class="val-text">Preencha os campos obrigatórios para visualizar o reporte.</span>
+  </div>
+
+  <div class="actions">
+    <button class="btn-secondary" onclick="limpar()">Limpar</button>
+    <button class="btn-primary" onclick="preview()">Visualizar e Enviar →</button>
+  </div>
+
+</div>
+
+<!-- MODAL PREVIEW -->
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📄 Reporte pronto para envio</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-content"></div>
+    <div style="display:flex;gap:10px;margin-top:1rem;"><button class="copy-btn" style="flex:1" onclick="copyReporte()">📋 Copiar texto</button><button class="copy-btn" style="flex:2;background:#1a73e8;border-color:#1a73e8;color:#fff;font-weight:700;" onclick="enviarGmail()">✉️ Abrir no Gmail pré-preenchido</button></div>
+  </div>
+</div>
+
+<script>
+  // Init
+  const hoje = new Date();
+  document.getElementById('periodo').value = hoje.toISOString().slice(0,7);
+
+  const roiState = { adesao: false, velocidade: false, qualidade: false };
+  let currentStatus = '';
+
+  function updateAdesao(v) {
+    document.getElementById('adesao-val').textContent = v + '%';
+    validate();
+  }
+
+  function toggleRoi(key) {
+    roiState[key] = !roiState[key];
+    const card = document.getElementById('roi-' + key + '-card');
+    card.classList.toggle('selected', roiState[key]);
+    const count = Object.values(roiState).filter(Boolean).length;
+    const note = document.getElementById('roi-note');
+    if (count === 0) note.textContent = 'Selecione os critérios que se aplicam.';
+    else if (count === 1) note.textContent = '⚠️ Selecione pelo menos 1 critério adicional para validar o ROI.';
+    else note.textContent = '✅ ROI validado com ' + count + ' critérios.';
+    validate();
+  }
+
+  function setStatus(val, btn) {
+    document.querySelectorAll('.status-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentStatus = val;
+    document.getElementById('status-val').value = val;
+    validate();
+  }
+
+  function validate() {
+    const ok =
+      document.getElementById('responsavel').value.trim() &&
+      document.getElementById('area').value.trim() &&
+      document.getElementById('ferramenta').value.trim() &&
+      document.getElementById('ganho').value.trim() &&
+      currentStatus;
+    const roiCount = Object.values(roiState).filter(Boolean).length;
+    const bar = document.getElementById('val-bar');
+    if (ok && roiCount >= 2) {
+      bar.className = 'val-bar ok';
+      bar.innerHTML = '<span class="val-icon">✅</span><span class="val-text"><strong>Reporte completo.</strong> Clique em "Visualizar" para gerar o e-mail.</span>';
+    } else if (ok && roiCount < 2) {
+      bar.className = 'val-bar warn';
+      bar.innerHTML = '<span class="val-icon">⚠️</span><span class="val-text"><strong>Quase lá.</strong> Selecione pelo menos 2 critérios de ROI.</span>';
+    } else {
+      bar.className = 'val-bar';
+      bar.innerHTML = '<span class="val-icon">📋</span><span class="val-text">Preencha os campos obrigatórios para visualizar o reporte.</span>';
+    }
+  }
+
+  document.querySelectorAll('input, textarea').forEach(el => el.addEventListener('input', validate));
+
+  function getMesPorExtenso() {
+    const meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+    const [ano, mes] = document.getElementById('periodo').value.split('-');
+    return meses[parseInt(mes)-1] + '/' + ano;
+  }
+
+  function getRoiLabels() {
+    const map = { adesao: 'Adoção', velocidade: 'Velocidade', qualidade: 'Qualidade / Criatividade' };
+    return Object.entries(roiState).filter(([,v]) => v).map(([k]) => map[k]).join(', ') || 'Nenhum selecionado';
+  }
+
+  function getStatusLabel() {
+    const map = { manter: '✅ Manter', observar: '⚠️ Em observação', cancelar: '🚫 Cancelar' };
+    return map[currentStatus] || '—';
+  }
+
+  function getReporteTexto() {
+    const adesao = document.getElementById('adesao').value;
+    const timeTotal = document.getElementById('time-total').value;
+    const roiCount = Object.values(roiState).filter(Boolean).length;
+    const proximaAcao = document.getElementById('proxima-acao').value.trim();
+    const obs = document.getElementById('obs').value.trim();
+
+    let txt = `REPORTE MENSAL DE FERRAMENTA — ${getMesPorExtenso()}
+Assunto: [Reporte Mensal] ${document.getElementById('ferramenta').value} | ${document.getElementById('area').value}
+
+Olá, André,
+
+Segue o reporte da ferramenta referente ao mês de ${getMesPorExtenso()}.
+
+────────────────────────────
+IDENTIFICAÇÃO
+────────────────────────────
+Responsável: ${document.getElementById('responsavel').value}
+Área / Célula: ${document.getElementById('area').value}
+Ferramenta: ${document.getElementById('ferramenta').value}
+
+────────────────────────────
+USO NO MÊS
+────────────────────────────
+Adesão estimada: ${adesao}%${timeTotal ? ' (' + timeTotal + ' pessoas no time-alvo)' : ''}
+
+────────────────────────────
+VALOR ENTREGUE (ROI)
+────────────────────────────
+Critérios atendidos (${roiCount}/3): ${getRoiLabels()}
+ROI: ${roiCount >= 2 ? 'VALIDADO' : 'NÃO VALIDADO — menos de 2 critérios'}
+
+Ganho concreto do mês:
+${document.getElementById('ganho').value}
+`;
+    if (proximaAcao) txt += `\nPróxima ação planejada:\n${proximaAcao}\n`;
+    if (obs) txt += `\nObservações adicionais:\n${obs}\n`;
+    txt += `
+────────────────────────────
+RECOMENDAÇÃO
+────────────────────────────
+Decisão: ${getStatusLabel()}
+
+—
+Reporte gerado em ${new Date().toLocaleDateString('pt-BR')}`;
+    return txt;
+  }
+
+  function preview() {
+    const adesao = document.getElementById('adesao').value;
+    const timeTotal = document.getElementById('time-total').value;
+    const roiCount = Object.values(roiState).filter(Boolean).length;
+    const proximaAcao = document.getElementById('proxima-acao').value.trim();
+    const obs = document.getElementById('obs').value.trim();
+
+    const html = `
+      <div class="preview-block">
+        <div class="preview-label">Período</div>
+        <div class="preview-value">${getMesPorExtenso()}</div>
+      </div>
+      <div class="preview-grid">
+        <div class="preview-block">
+          <div class="preview-label">Responsável</div>
+          <div class="preview-value">${document.getElementById('responsavel').value || '—'}</div>
+        </div>
+        <div class="preview-block">
+          <div class="preview-label">Área</div>
+          <div class="preview-value">${document.getElementById('area').value || '—'}</div>
+        </div>
+      </div>
+      <div class="preview-block">
+        <div class="preview-label">Ferramenta</div>
+        <div class="preview-value">${document.getElementById('ferramenta').value || '—'}</div>
+      </div>
+      <div class="preview-block">
+        <div class="preview-label">Adesão estimada</div>
+        <div class="preview-value">${adesao}%${timeTotal ? ' (de ' + timeTotal + ' pessoas no time)' : ''}</div>
+      </div>
+      <div class="preview-block">
+        <div class="preview-label">Critérios de ROI atendidos (${roiCount}/3)</div>
+        <div class="preview-value">${getRoiLabels()}</div>
+      </div>
+      <div class="preview-block">
+        <div class="preview-label">Ganho concreto do mês</div>
+        <div class="preview-value">${document.getElementById('ganho').value || '—'}</div>
+      </div>
+      ${proximaAcao ? `<div class="preview-block"><div class="preview-label">Próxima ação</div><div class="preview-value">${proximaAcao}</div></div>` : ''}
+      ${obs ? `<div class="preview-block"><div class="preview-label">Observações</div><div class="preview-value">${obs}</div></div>` : ''}
+      <div class="preview-block">
+        <div class="preview-label">Recomendação</div>
+        <div><span class="preview-tag ${currentStatus}">${getStatusLabel()}</span></div>
+      </div>
+    `;
+    document.getElementById('modal-content').innerHTML = html;
+    document.getElementById('overlay').classList.add('open');
+    window._reporteTexto = getReporteTexto();
+  }
+
+  function enviarGmail() {
+    const assunto = encodeURIComponent("[Reporte Mensal] " + (document.getElementById("ferramenta").value || "Ferramenta") + " | " + (document.getElementById("area").value || "Area"));
+    const corpo = encodeURIComponent(window._reporteTexto || "");
+    const dest = encodeURIComponent("andre@road.ag");
+    window.open("https://mail.google.com/mail/?view=cm&fs=1&to=" + dest + "&su=" + assunto + "&body=" + corpo, "_blank");
+  }
+
+  function closeModal() {
+    document.getElementById('overlay').classList.remove('open');
+  }
+
+  function copyReporte() {
+    navigator.clipboard.writeText(window._reporteTexto || '').then(() => {
+      const btn = document.querySelector('.copy-btn');
+      btn.textContent = '✅ Copiado!';
+      setTimeout(() => btn.textContent = '📋 Copiar texto do reporte', 2000);
+    });
+  }
+
+  function limpar() {
+    if (!confirm('Limpar todos os campos?')) return;
+    document.querySelectorAll('input[type="text"], input[type="number"], textarea').forEach(el => el.value = '');
+    document.getElementById('adesao').value = 50;
+    document.getElementById('adesao-val').textContent = '50%';
+    Object.keys(roiState).forEach(k => {
+      roiState[k] = false;
+      document.getElementById('roi-' + k + '-card').classList.remove('selected');
+    });
+    document.querySelectorAll('.status-btn').forEach(b => b.classList.remove('active'));
+    currentStatus = '';
+    document.getElementById('roi-note').textContent = 'Selecione os critérios que se aplicam.';
+    validate();
+  }
+</script>
+</body>
+</html>
